@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Selector de Plan de Triatlón · Clínica</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #f4f5f7;
+      color: #222;
+    }
+    .app {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 1.5rem;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.6rem;
+    }
+    h2 {
+      margin-top: 1.4rem;
+      font-size: 1.2rem;
+      border-bottom: 1px solid #e2e4ea;
+      padding-bottom: .3rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    label {
+      font-size: .9rem;
+      font-weight: 600;
+      display: block;
+      margin-bottom: .25rem;
+    }
+    select {
+      width: 100%;
+      padding: .4rem .5rem;
+      border-radius: 8px;
+      border: 1px solid #cfd3dd;
+      font-size: .9rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: .2rem .55rem;
+      border-radius: 999px;
+      font-size: .7rem;
+      font-weight: 600;
+      background: #e8f3ff;
+      color: #1353b5;
+      margin-left: .4rem;
+    }
+    .actions {
+      margin-top: 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: .5rem 1.1rem;
+      font-size: .9rem;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+    }
+    button.primary {
+      background: #1353b5;
+      color: #fff;
+    }
+    button.secondary {
+      background: #e2e4ea;
+      color: #222;
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    .output-wrapper {
+      margin-top: 1.6rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 900px) {
+      .output-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+    .card {
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 1rem;
+      border: 1px solid #e2e4ea;
+    }
+    .card h3 {
+      margin-top: 0;
+      font-size: 1rem;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-bottom: .4rem;
+    }
+    .pill {
+      font-size: .75rem;
+      background: #eef1f8;
+      padding: .15rem .6rem;
+      border-radius: 999px;
+    }
+    pre {
+      white-space: pre-wrap;
+      font-size: .82rem;
+      line-height: 1.35;
+      margin: .4rem 0 0 0;
+    }
+    .legend {
+      margin-top: 1rem;
+      font-size: .78rem;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>
+      Selector rápido de plan de triatlón · Clínica
+      <span class="badge">Distancia · Fase · Fuerza · Tests</span>
+    </h1>
+    <p style="font-size:.85rem; color:#555; max-width:780px;">
+      Elige distancia, experiencia, horas disponibles, fase de entrenamiento y disciplina más débil.
+      El sistema propone un tipo de plan 80/20, ejemplos de sesiones para la fase seleccionada,
+      fuerza inspirada en <em>Triathlon Anatomy</em> (sin copiar el libro),
+      una pauta orientativa de re-evaluaciones (LTHR, FTP, CSS)
+      y una guía simple para explicar al deportista los tipos de entrenamiento.
+    </p>
+
+    <h2>1. Datos del triatleta</h2>
+    <div class="grid">
+      <div>
+        <label for="raceType">Tipo de carrera</label>
+        <select id="raceType">
+          <option value="sprint">Sprint</option>
+          <option value="olympic">Olímpico</option>
+          <option value="half">70.3 / Half Ironman</option>
+          <option value="full">Ironman completo</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="experience">Nivel de experiencia</label>
+        <select id="experience">
+          <option value="beginner">Principiante (0–1 triatlones)</option>
+          <option value="intermediate">Intermedio (2–4 triatlones)</option>
+          <option value="advanced">Avanzado (&gt;4 triatlones / competitivo)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="weeklyHours">Horas disponibles / semana</label>
+        <select id="weeklyHours">
+          <option value="low">Hasta 6 h/sem</option>
+          <option value="medium">6–9 h/sem</option>
+          <option value="high">Más de 9 h/sem</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="phase">Etapa del plan</label>
+        <select id="phase">
+          <option value="general">Preparación general</option>
+          <option value="specific">Preparación específica</option>
+          <option value="taper">Precompetitiva / Taper</option>
+          <option value="transition">Transición / off-season corta</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="goal">Objetivo principal</label>
+        <select id="goal">
+          <option value="finish">Terminar sano y con buena experiencia</option>
+          <option value="improve">Mejorar marca personal</option>
+          <option value="performance">Rendimiento alto / pelear podio</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="weakDiscipline">Disciplina más débil</label>
+        <select id="weakDiscipline">
+          <option value="balanced">Ninguna en particular (equilibrado)</option>
+          <option value="swim">Natación</option>
+          <option value="bike">Ciclismo</option>
+          <option value="run">Carrera a pie</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="injuryRisk">
+          Contexto clínico / lesiones
+        </label>
+        <select id="injuryRisk">
+          <option value="low">Sin lesiones relevantes</option>
+          <option value="medium">Antecedentes leves (tendinopatías, etc.)</option>
+          <option value="high">Alto riesgo / lesión actual en manejo</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" onclick="generatePlan()">
+        ⚙️ Generar plan sugerido
+      </button>
+      <button class="secondary" onclick="downloadSummary()">
+        💾 Descargar resumen (.txt)
+      </button>
+    </div>
+
+    <div class="output-wrapper">
+      <div class="card">
+        <h3>Plan de triatlón sugerido (80/20)</h3>
+        <div class="pill-row" id="planPills"></div>
+        <pre id="planOutput">Completa los datos y pulsa “Generar plan sugerido”.</pre>
+      </div>
+
+      <div class="card">
+        <h3>Sesiones de fuerza sugeridas</h3>
+        <div class="pill-row" id="strengthPills"></div>
+        <pre id="strengthOutput">Aquí aparecerán las sesiones A/B de fuerza.</pre>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <h3>2. Sesiones clave para la fase seleccionada</h3>
+      <div class="pill-row" id="phasePills"></div>
+      <pre id="phaseOutput">Aquí aparecerán ejemplos de sesiones de natación, bici, carrera y fuerza para esta fase.</pre>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <h3>3. Re-evaluaciones sugeridas (LTHR, FTP, CSS, otros)</h3>
+      <div class="pill-row" id="evalPills"></div>
+      <pre id="evalOutput">Aquí aparecerán las recomendaciones de tests según nivel y distancia.</pre>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <h3>4. Guía de tipos de entrenamiento (para explicar al deportista)</h3>
+      <div class="pill-row" id="typesPills"></div>
+      <pre id="typesOutput">Aquí aparecerá una guía simple de los tipos de sesiones más usados en este plan.</pre>
+    </div>
+
+    <div class="legend">
+      <strong>Notas clínicas rápidas:</strong>
+      <ul>
+        <li>Volumen distribuido aprox. 80% baja intensidad (Z1–Z2) y 20% moderada-alta (Z3–Z5).</li>
+        <li>Ajusta primero volumen total si hay fatiga, dolor o HRV/wellness alterados; luego reduce intensidad.</li>
+        <li>En riesgo alto de lesión, priorizar continuidad: 1 sesión de calidad/sem y fuerza/control de movimiento.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // MATRIZ DE PLANES
+    const PLANS = {
+      sprint: {
+        beginner: {
+          low: {
+            label: "Sprint · Principiante · 10–12 semanas · 6 sesiones/sem",
+            weeks: "10–12",
+            sessionsPerWeek: 6,
+            swim: 2,
+            bike: 2,
+            run: 2,
+            strengthSessions: "1–2",
+            comment:
+              "Foco en crear el hábito, técnica básica y tolerancia al volumen. Intensidad solo en bloques cortos y controlados."
+          },
+          medium: {
+            label: "Sprint · Principiante+/Intermedio · 12 semanas · 7–8 sesiones/sem",
+            weeks: "12",
+            sessionsPerWeek: "7–8",
+            swim: 2,
+            bike: 3,
+            run: 2,
+            strengthSessions: "2",
+            comment:
+              "Progresar volumen en bici y run; incluir 1 sesión de intensidad específica en bici y otra corta en run."
+          },
+          high: {
+            label: "Sprint · Intermedio agresivo · 12–14 semanas · 8–9 sesiones/sem",
+            weeks: "12–14",
+            sessionsPerWeek: "8–9",
+            swim: 3,
+            bike: 3,
+            run: 3,
+            strengthSessions: "2",
+            comment:
+              "Estructura casi de olímpico pero con volúmenes adaptados. Ideal si el objetivo es rendimiento alto en sprint."
+          }
+        },
+        intermediate: {
+          low: {
+            label: "Sprint · Intermedio · 10–12 semanas · 6–7 sesiones/sem",
+            weeks: "10–12",
+            sessionsPerWeek: "6–7",
+            swim: 2,
+            bike: 2,
+            run: 2,
+            strengthSessions: "2",
+            comment:
+              "Mantener frecuencia pero proteger tiempo. 1 sesión de calidad en bici o run por semana."
+          },
+          medium: {
+            label: "Sprint · Intermedio · 12 semanas · 8 sesiones/sem",
+            weeks: "12",
+            sessionsPerWeek: 8,
+            swim: 3,
+            bike: 3,
+            run: 2,
+            strengthSessions: "2",
+            comment:
+              "Clásico 3S/3B/2R. Buen balance para mejorar marca personal sin sacrificar recuperación."
+          },
+          high: {
+            label: "Sprint · Avanzado · 12–16 semanas · 9–10 sesiones/sem",
+            weeks: "12–16",
+            sessionsPerWeek: "9–10",
+            swim: 3,
+            bike: 3,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Permite más trabajo de calidad y sesiones dobles, manteniendo la lógica 80/20."
+          }
+        },
+        advanced: {
+          low: {
+            label: "Sprint · Avanzado con poco tiempo · 12 semanas · 7 sesiones/sem",
+            weeks: "12",
+            sessionsPerWeek: 7,
+            swim: 2,
+            bike: 3,
+            run: 2,
+            strengthSessions: "2",
+            comment:
+              "Optimizar cada sesión: más énfasis en calidad, pero vigilando fatiga."
+          },
+          medium: {
+            label: "Sprint · Avanzado · 12–16 semanas · 9 sesiones/sem",
+            weeks: "12–16",
+            sessionsPerWeek: 9,
+            swim: 3,
+            bike: 3,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Configuración típica para pelear podio en sprint."
+          },
+          high: {
+            label: "Sprint · Avanzado alto rendimiento · 16 semanas · 10+ sesiones/sem",
+            weeks: "16",
+            sessionsPerWeek: "10–11",
+            swim: 3,
+            bike: 4,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Incluye bricks frecuentes y bloques de intensidad específica, con monitoreo estrecho de carga."
+          }
+        }
+      },
+      olympic: {
+        beginner: {
+          low: {
+            label: "Olímpico · Principiante · 14–16 semanas · 6–7 sesiones/sem",
+            weeks: "14–16",
+            sessionsPerWeek: "6–7",
+            swim: 2,
+            bike: 2,
+            run: 2,
+            strengthSessions: "1–2",
+            comment:
+              "Objetivo terminar cómodo; mucho Z1–Z2, técnica en natación y transiciones básicas."
+          },
+          medium: {
+            label: "Olímpico · Principiante+/Intermedio · 16 semanas · 8 sesiones/sem",
+            weeks: "16",
+            sessionsPerWeek: 8,
+            swim: 3,
+            bike: 3,
+            run: 2,
+            strengthSessions: "2",
+            comment:
+              "Buena base aeróbica con 3S/3B/2R. Adecuado para mejorar tiempos sin volúmenes extremos."
+          },
+          high: {
+            label: "Olímpico · Intermedio · 16 semanas · 9–10 sesiones/sem",
+            weeks: "16",
+            sessionsPerWeek: "9–10",
+            swim: 3,
+            bike: 3,
+            run: 3,
+            strengthSessions: "2",
+            comment:
+              "Mejora de tiempos y tolerancia a sesiones dobles; incluir bricks regulares."
+          }
+        },
+        intermediate: {
+          low: {
+            label: "Olímpico · Intermedio con poco tiempo · 14 semanas · 7 sesiones/sem",
+            weeks: "14",
+            sessionsPerWeek: 7,
+            swim: 2,
+            bike: 3,
+            run: 2,
+            strengthSessions: "2",
+            comment:
+              "Escenario típico de deportista amateur ocupado que quiere mejorar algo la marca."
+          },
+          medium: {
+            label: "Olímpico · Intermedio · 16 semanas · 8–9 sesiones/sem",
+            weeks: "16",
+            sessionsPerWeek: "8–9",
+            swim: 3,
+            bike: 3,
+            run: 3,
+            strengthSessions: "2",
+            comment:
+              "Base sólida para rendir bien sin irse al extremo de volumen."
+          },
+          high: {
+            label: "Olímpico · Avanzado · 16–20 semanas · 10–11 sesiones/sem",
+            weeks: "16–20",
+            sessionsPerWeek: "10–11",
+            swim: 3,
+            bike: 4,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Picos de volumen alto y bloques específicos a ritmo de carrera."
+          }
+        },
+        advanced: {
+          low: {
+            label: "Olímpico · Avanzado eficiente · 16 semanas · 8 sesiones/sem",
+            weeks: "16",
+            sessionsPerWeek: 8,
+            swim: 3,
+            bike: 3,
+            run: 2,
+            strengthSessions: "2",
+            comment:
+              "Para quien ya trae base y quiere mantener alto rendimiento con tiempo limitado."
+          },
+          medium: {
+            label: "Olímpico · Avanzado · 16–20 semanas · 10 sesiones/sem",
+            weeks: "16–20",
+            sessionsPerWeek: 10,
+            swim: 3,
+            bike: 4,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Configuración típica para campeonatos nacionales/age group competitivos."
+          },
+          high: {
+            label: "Olímpico · Elite amateur · 20 semanas · 11–12 sesiones/sem",
+            weeks: "20",
+            sessionsPerWeek: "11–12",
+            swim: 4,
+            bike: 4,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Se asume muy buena tolerancia a carga y monitoreo fino de recuperación."
+          }
+        }
+      },
+      half: {
+        beginner: {
+          low: {
+            label: "70.3 · Principiante · 18–20 semanas · 7–8 sesiones/sem",
+            weeks: "18–20",
+            sessionsPerWeek: "7–8",
+            swim: 2,
+            bike: 3,
+            run: 2,
+            strengthSessions: "1–2",
+            comment:
+              "Objetivo terminar la distancia con buena experiencia; progresión cuidadosa de la carrera."
+          },
+          medium: {
+            label: "70.3 · Principiante+/Intermedio · 20 semanas · 8–9 sesiones/sem",
+            weeks: "20",
+            sessionsPerWeek: "8–9",
+            swim: 3,
+            bike: 3,
+            run: 2,
+            strengthSessions: "2",
+            comment:
+              "Buen compromiso entre tiempo de entrenamiento y resultado; 1–2 bricks largos."
+          },
+          high: {
+            label: "70.3 · Intermedio · 20 semanas · 9–10 sesiones/sem",
+            weeks: "20",
+            sessionsPerWeek: "9–10",
+            swim: 3,
+            bike: 3,
+            run: 3,
+            strengthSessions: "2",
+            comment:
+              "Permite trabajar bien el sector ciclismo y correr sobre fatiga."
+          }
+        },
+        intermediate: {
+          low: {
+            label: "70.3 · Intermedio con poco tiempo · 18 semanas · 8 sesiones/sem",
+            weeks: "18",
+            sessionsPerWeek: 8,
+            swim: 2,
+            bike: 3,
+            run: 3,
+            strengthSessions: "2",
+            comment:
+              "Priorizar bricks y tiradas clave; recortar paja alrededor."
+          },
+          medium: {
+            label: "70.3 · Intermedio · 20 semanas · 9–10 sesiones/sem",
+            weeks: "20",
+            sessionsPerWeek: "9–10",
+            swim: 3,
+            bike: 3,
+            run: 3,
+            strengthSessions: "2",
+            comment:
+              "Plantilla típica para buscar PR sólida en 70.3."
+          },
+          high: {
+            label: "70.3 · Avanzado · 20–24 semanas · 10–11 sesiones/sem",
+            weeks: "20–24",
+            sessionsPerWeek: "10–11",
+            swim: 3,
+            bike: 4,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Volúmenes altos, ciclismo dominante; mucho control de carga interno/externo."
+          }
+        },
+        advanced: {
+          low: {
+            label: "70.3 · Avanzado eficiente · 20 semanas · 9 sesiones/sem",
+            weeks: "20",
+            sessionsPerWeek: 9,
+            swim: 3,
+            bike: 3,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Para atletas con historia de altos volúmenes que ahora tienen menos tiempo."
+          },
+          medium: {
+            label: "70.3 · Avanzado · 22–24 semanas · 10–11 sesiones/sem",
+            weeks: "22–24",
+            sessionsPerWeek: "10–11",
+            swim: 3,
+            bike: 4,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Muy cerca de lo que usaría un age grouper competitivo sub 5h/sub 5h30."
+          },
+          high: {
+            label: "70.3 · Alto rendimiento · 24 semanas · 11–12 sesiones/sem",
+            weeks: "24",
+            sessionsPerWeek: "11–12",
+            swim: 4,
+            bike: 4,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Se presupone experiencia, disponibilidad horaria y seguimiento estrecho (HRV, wellness, etc.)."
+          }
+        }
+      },
+      full: {
+        beginner: {
+          low: {
+            label: "Ironman · Principiante · 24 semanas · 8–9 sesiones/sem",
+            weeks: "24",
+            sessionsPerWeek: "8–9",
+            swim: 2,
+            bike: 3,
+            run: 3,
+            strengthSessions: "1–2",
+            comment:
+              "Plan conservador para terminar el primer Ironman con cabeza fría."
+          },
+          medium: {
+            label: "Ironman · Principiante+/Intermedio · 24 semanas · 9–10 sesiones/sem",
+            weeks: "24",
+            sessionsPerWeek: "9–10",
+            swim: 3,
+            bike: 3,
+            run: 3,
+            strengthSessions: "2",
+            comment:
+              "Estructura estándar con 3S/3B/3R y bricks clave."
+          },
+          high: {
+            label: "Ironman · Intermedio · 24–28 semanas · 10–11 sesiones/sem",
+            weeks: "24–28",
+            sessionsPerWeek: "10–11",
+            swim: 3,
+            bike: 4,
+            run: 3,
+            strengthSessions: "2",
+            comment:
+              "Volumen importante en bici y maratón muy preparada."
+          }
+        },
+        intermediate: {
+          low: {
+            label: "Ironman · Intermedio con poco tiempo · 24 semanas · 9 sesiones/sem",
+            weeks: "24",
+            sessionsPerWeek: 9,
+            swim: 3,
+            bike: 3,
+            run: 3,
+            strengthSessions: "2",
+            comment:
+              "Compacta sesiones largas, pero respeta principios de progresión 80/20."
+          },
+          medium: {
+            label: "Ironman · Intermedio · 24–28 semanas · 10–11 sesiones/sem",
+            weeks: "24–28",
+            sessionsPerWeek: "10–11",
+            swim: 3,
+            bike: 4,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Buena base para sub–12 h si la genética acompaña."
+          },
+          high: {
+            label: "Ironman · Avanzado · 28 semanas · 11–12 sesiones/sem",
+            weeks: "28",
+            sessionsPerWeek: "11–12",
+            swim: 4,
+            bike: 4,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Demanda alta tolerancia a volumen, bricks frecuentes y recuperación prioritaria."
+          }
+        },
+        advanced: {
+          low: {
+            label: "Ironman · Avanzado eficiente · 24–28 semanas · 10 sesiones/sem",
+            weeks: "24–28",
+            sessionsPerWeek: 10,
+            swim: 3,
+            bike: 4,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Para quien ya ha hecho varios Ironman y sabe manejarse con menos paja."
+          },
+          medium: {
+            label: "Ironman · Avanzado · 28 semanas · 11–12 sesiones/sem",
+            weeks: "28",
+            sessionsPerWeek: "11–12",
+            swim: 4,
+            bike: 4,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Rendimiento alto; se asume control fino de carga y variables internas."
+          },
+          high: {
+            label: "Ironman · Alto rendimiento / elite amateur · 28+ semanas · 12–13 sesiones/sem",
+            weeks: "28+",
+            sessionsPerWeek: "12–13",
+            swim: 4,
+            bike: 5,
+            run: 3,
+            strengthSessions: "2–3",
+            comment:
+              "Solo para atletas muy experimentados, con soporte multidisciplinario y mucho seguimiento."
+          }
+        }
+      }
+    };
+
+    // Plantillas de fuerza (genéricas inspiradas en Triathlon Anatomy)
+    const STRENGTH_TEMPLATES = {
+      balanced: {
+        tag: "Fuerza general para triatlón (A/B)",
+        text: `Sesiones 2x/semana, separadas al menos 48 h. 3–4 series x 6–10 rep (o 30–40 s en isométricos).
+
+Sesión A · Cadena posterior + core
+- Sentadilla goblet o split squat.
+- Peso muerto rumano con mancuernas.
+- Puente de glúteo o hip thrust (bilateral o unilateral).
+- Remo en polea/TRX.
+- Plancha lateral + variaciones.
+
+Sesión B · Estabilidad escapular + pierna elástica
+- Press de pecho (mancuernas o flexiones) + push-up plus.
+- Jalón al pecho o dominadas asistidas.
+- Zancadas caminando o step-up lateral.
+- Elevaciones de talón (gemelo/sóleo) excéntricas.
+- Anti-rotación y anti-flexión (press Pallof, dead bug).`
+      },
+      swim: {
+        tag: "Fuerza enfocada en natación",
+        text: `Sesiones 2x/semana. Volumen moderado en pierna si la carga de carrera/bici es alta.
+
+Sesión A · Tracción y espalda alta
+- Dominadas asistidas o jalón al pecho.
+- Remo con mancuerna o TRX.
+- Rotación externa hombro con banda.
+- Scapular push-up + Y/T/W.
+- Core anti-extensión (plancha con deslizadores).
+
+Sesión B · Transferencia a brazada
+- Press de pecho con mancuernas + push-up plus.
+- Pull-over con mancuerna/cable.
+- Remo unilateral.
+- Plancha lateral + rotación.
+- Movilidad hombro/columna torácica.`
+      },
+      bike: {
+        tag: "Fuerza para ciclismo",
+        text: `Sesiones 2x/semana (lejos de tiradas largas).
+
+Sesión A · Glúteo dominante
+- Sentadilla frontal o goblet.
+- Peso muerto rumano.
+- Step-up alto o lunge atrás.
+- Core anti-rotación (Pallof).
+- Gemelos excéntricos.
+
+Sesión B · Estabilidad lumbo-pélvica
+- Puente de glúteo unilateral.
+- Hip hinge con palo o barra liviana.
+- Monster walk con banda (abductores).
+- Plancha frontal con variaciones.
+- Movilidad flexores de cadera.`
+      },
+      run: {
+        tag: "Fuerza para running",
+        text: `Sesiones 2x/semana. Comenzar sin impacto si hay historial de lesión.
+
+Sesión A · Control excéntrico
+- Sentadilla búlgara.
+- Peso muerto a una pierna asistido.
+- Step-down desde caja baja.
+- Curl de isquios en fitball o nordic asistido.
+- Core anti-rotación.
+
+Sesión B · Pierna reactiva + estabilidad
+- Saltos suaves / pogo jumps (si tolerado).
+- Elevaciones de talón excéntricas.
+- Balance unipodal + reach.
+- Side plank + abducción de pierna.
+- Movilidad de tobillo, cadera y fascia plantar.`
+      }
+    };
+
+    // Sesiones ejemplo por fase
+    const PHASE_WORKOUTS = {
+      general: {
+        label: "Preparación general",
+        description: "Construir base aeróbica, técnica y fuerza general.",
+        templates: {
+          sprint: {
+            beginner: `Natación: 6–8 x 50 m Z2 con 20–30" rec + 4 x 25 m técnica (agarre, alineación).
+Ciclismo: 45–60' Z1–Z2, cadencia cómoda, 3–4 aceleraciones cortas.
+Carrera: 30–40' trote suave Z1–Z2 + 4–6 progresivos de 15–20".
+Fuerza: 2x/sem fuerza general (A/B) enfocada en patrón de sentadilla, bisagra y core.`,
+            intermediate: `Natación: 3 x (4 x 100 m Z2) con 20" rec + 4 x 50 m drills.
+Ciclismo: 60–75' Z2 continuo + 4 x 2' Z3 suave.
+Carrera: 40–50' Z1–Z2 con 6–8 progresivos.
+Fuerza: 2x/sem, combinando bilateral y unilateral de tren inferior + core.`,
+            advanced: `Natación: 8 x 200 m Z2 con salida cada 3–3'30" + técnica integrada.
+Ciclismo: 75–90' base aeróbica con 2–3 bloques de 8' Z2 alta.
+Carrera: 45–60' Z2 + 6 x 20" strides.
+Fuerza: 2x/sem, énfasis en patrones clave y control de fatiga.`
+          },
+          olympic: {
+            beginner: `Natación: 8 x 100 m Z2 + 4 x 50 m técnica.
+Ciclismo: 60–75' Z1–Z2 con 4 x 3' Z3 suave.
+Carrera: 35–45' Z1–Z2 + 4 progresivos.
+Fuerza: 2x/sem general, prioridad a cadera y core.`,
+            intermediate: `Natación: 3 x (4 x 150 m Z2) + técnica corta.
+Ciclismo: 75–90' base Z2 con 3 x 5' Z3 suave.
+Carrera: 45–55' Z2 continua, terreno estable.
+Fuerza: 2x/sem, incluir más unilateral de pierna y trabajo escapular.`,
+            advanced: `Natación: 10 x 200 m Z2 + trabajo de agarre.
+Ciclismo: 90' Z2 con 3 x 8' Z3 suave.
+Carrera: 50–60' Z2 + 6 x 20" strides.
+Fuerza: 2–3x/sem, combinando fuerza máxima submáxima y control proximal.`
+          },
+          half: {
+            beginner: `Natación: 10 x 100 m Z2 con 20" rec.
+Ciclismo: 90' Z1–Z2 continua.
+Carrera: 45–60' Z1–Z2, caminatas cortas si es necesario.
+Fuerza: 2x/sem general, énfasis en tolerancia y técnica.`,
+            intermediate: `Natación: 5 x 300 m Z2 + 4 x 50 m técnica.
+Ciclismo: 90–120' Z2 estable.
+Carrera: 50–70' Z1–Z2.
+Fuerza: 2x/sem, incluir isquios y glúteos excéntricos + core.`,
+            advanced: `Natación: 4 x 500 m Z2 + técnica específica.
+Ciclismo: 2–3 h base Z2 progresiva.
+Carrera: 60–75' Z2 suave.
+Fuerza: 2x/sem, énfasis en fuerza máxima relativa sin fatigar en exceso.`
+          },
+          full: {
+            beginner: `Natación: 8–10 x 200 m Z2.
+Ciclismo: 2–3 h Z1–Z2, muy controlado.
+Carrera: 60' combinando trote/caminar Z1.
+Fuerza: 1–2x/sem general para soportar volumen.`,
+            intermediate: `Natación: 3 x 600 m Z2 + técnica integrada.
+Ciclismo: 3–4 h Z2 con nutrición practicada.
+Carrera: 75–90' Z1–Z2.
+Fuerza: 2x/sem, foco en cadera y tronco, cargas moderadas.`,
+            advanced: `Natación: 3–4 x 800 m Z2 estable.
+Ciclismo: 4–5 h Z2 en fase pico de base.
+Carrera: 90' Z2 suave.
+Fuerza: 2x/sem, mantener fuerza sin interferir con volumen clave.`
+          }
+        }
+      },
+      specific: {
+        label: "Preparación específica",
+        description: "Trabajar intensidades cercanas a ritmo de carrera y bricks.",
+        templates: {
+          sprint: {
+            beginner: `Natación: 8 x 100 m a ritmo cercano a carrera con 30" rec.
+Ciclismo: 45–60' con 6–8 x 2' a ritmo de carrera sprint (Z3–Z4).
+Carrera: 30–40' con 3–4 x 3' Z3.
+Bricks cortos: 20–30' bici + 10–15' trote suave.`,
+            intermediate: `Natación: 3 x (4 x 100 m Z3) + 4 x 50 m técnica.
+Ciclismo: 60–75' con 4–6 x 4' Z3–Z4.
+Carrera: 40–50' con 4–6 x 2–3' Z3.
+Bricks: 45–60' bici + 15–20' carrera.`,
+            advanced: `Natación: series de 150–200 m a ritmo de carrera con rec cortas.
+Ciclismo: 60–90' con bloques de 6–8' Z3–Z4.
+Carrera: 40–50' con bloques de 6–8' Z3.
+Bricks específicos: simulaciones casi completas (según tolerancia).`
+          },
+          olympic: {
+            beginner: `Natación: 4 x 200 m Z3 suave.
+Ciclismo: 75' con 3–4 x 8' a ritmo olímpico.
+Carrera: 40–50' con 3–4 x 6' Z3.
+Brick: 60' bici + 15–20' carrera.`,
+            intermediate: `Natación: 5 x 300 m Z3 progresivo.
+Ciclismo: 90' con 3–5 x 10' Z3.
+Carrera: 45–60' con 4–5 x 6–8' Z3.
+Bricks regulares (1/sem).`,
+            advanced: `Natación: bloques largos a ritmo de carrera (por ej. 3 x 600 m).
+Ciclismo: 90–120' con 2–3 x 15' Z3–Z4.
+Carrera: 60' con 5–6 x 5–6' Z3.
+Bricks: simulaciones parciales de triatlón olímpico.`
+          },
+          half: {
+            beginner: `Natación: 4 x 400 m Z2–Z3.
+Ciclismo: 2–2,5 h con 2 x 20' a ritmo 70.3.
+Carrera: 60' con 3–4 x 8' Z3 baja.
+Bricks suaves (sobre todo bici + trote corto).`,
+            intermediate: `Natación: 3 x 600 m Z3 suave.
+Ciclismo: 2,5–3 h con 2–3 x 20' Z3 específica.
+Carrera: 70' con 4–5 x 8–10' Z3.
+Bricks: 2–3 h bici + 20–30' carrera en semanas clave.`,
+            advanced: `Natación: bloques largos a ritmo de carrera (p.ej. 2 x 1000 m).
+Ciclismo: 3–4 h con secciones a potencia/ritmo de 70.3.
+Carrera: 75–90' con segmentos largos Z3.
+Bricks largos, muy espaciados para recuperar.`
+          },
+          full: {
+            beginner: `Natación: 3 x 600–800 m Z2–Z3.
+Ciclismo: 3–4 h con 2 x 30' a ritmo IM suave.
+Carrera: 75' Z2 con algunos tramos a ritmo IM.
+Bricks cortos para adaptación neuromuscular.`,
+            intermediate: `Natación: 3–4 x 800 m a ritmo objetivo.
+Ciclismo: 4–5 h con segmentos a potencia/ritmo IM.
+Carrera: 90' con 3–4 x 15' a ritmo IM.
+Bricks 3–4 h bici + 40' carrera en semanas clave.`,
+            advanced: `Natación: bloques largos continuos a ritmo IM.
+Ciclismo: salidas de 5–6 h con mucho tiempo a ritmo de carrera.
+Carrera: 90–120' con tramos largos Z2–Z3 baja.
+Bricks muy selectivos, equilibrando riesgo de fatiga.`
+          }
+        }
+      },
+      taper: {
+        label: "Precompetitiva / Taper",
+        description: "Disminuir volumen, mantener algo de intensidad específica.",
+        templates: {
+          sprint: {
+            beginner: `Natación: 6 x 50 m a ritmo de carrera con rec amplia.
+Ciclismo: 40–50' con 4 x 1–2' a ritmo de carrera.
+Carrera: 25–30' suave con 4 x 20" rápidos.
+Fuerza: 1 sesión ligera, sin llegar a fatiga.`,
+            intermediate: `Natación: 8 x 50 m a ritmo de carrera.
+Ciclismo: 45–60' Z1–Z2 con 4–6 aceleraciones cortas.
+Carrera: 30–35' con 4–6 progresivos.
+Descenso de volumen 30–50% vs semanas pico.`,
+            advanced: `Natación: bloques cortos a ritmo de carrera.
+Ciclismo: 45–60' con algunos esfuerzos a ritmo, pero volumen reducido.
+Carrera: 30–40' con pocas activaciones.
+Fuerza: mantenimiento muy ligero o pausa según sensación.`
+          },
+          olympic: {
+            beginner: `Natación: 6–8 x 100 m suaves + 4 x 50 m a ritmo carrera.
+Ciclismo: 60' con 3–4 x 3' a ritmo.
+Carrera: 30–40' suave con 4 progresivos.
+Volumen -30/40%.`,
+            intermediate: `Natación: 8 x 100 m a ritmo controlado.
+Ciclismo: 60' Z1–Z2 con 4 x 2–3' Z3.
+Carrera: 35–45' con algo de ritmo.
+Fuerza: solo movilidad y activación.`,
+            advanced: `Natación: trabajo corto y específico, pero poca carga total.
+Ciclismo: 45–60' con esfuerzos breves a ritmo de carrera.
+Carrera: 30–40' con 4–6 aceleraciones.
+Reducción clara de volumen, mantener frescura.`
+          },
+          half: {
+            beginner: `Natación: 6 x 100 m + 4 x 50 m a ritmo 70.3.
+Ciclismo: 90' suaves con 2 x 5' a ritmo carrera.
+Carrera: 40' suave con 4 x 1' algo más alegre.
+Volumen -30/40% vs pico.`,
+            intermediate: `Natación: 6–8 x 100 m a ritmo 70.3 controlado.
+Ciclismo: 60–90' con 2–3 bloques cortos a ritmo objetivo.
+Carrera: 40–50' con 3–4 x 2' a ritmo.
+Fuerza: activaciones ligeras, sin agujetas.`,
+            advanced: `Natación: bloques cortos a ritmo carrera.
+Ciclismo: 60–75' con algo de trabajo a ritmo IM70.3.
+Carrera: 40–50' con activaciones.
+Gran foco en descanso, sueño y nutrición.`
+          },
+          full: {
+            beginner: `Natación: 4–6 x 100 m suaves + algo de ritmo IM.
+Ciclismo: 90' Z1–Z2 con 2–3 x 3–5' a ritmo.
+Carrera: 40–50' suave.
+Volumen muy reducido.`,
+            intermediate: `Natación: sesiones cortas pero específicas.
+Ciclismo: 60–90' con algunas activaciones.
+Carrera: 40–50' suave con progresivos.
+Fuerza: mínimo, énfasis en movilidad.`,
+            advanced: `Natación, bici y carrera: solo toques específicos
+cortos y volumen muy controlado.
+Objetivo: llegar fresco, no ganar forma en el taper.`
+          }
+        }
+      },
+      transition: {
+        label: "Transición / off-season corta",
+        description: "Bajar carga, mantener algo de movimiento y fuerza básica.",
+        templates: {
+          sprint: {
+            beginner: `Volumen muy bajo, 3–4 sesiones/sem.
+Natación: sesiones cortas técnicas o recreativas.
+Ciclismo: 40–60' muy suaves, sin estructura.
+Carrera: 20–30' trote suave o caminata.
+Fuerza: 1–2 sesiones muy livianas, movilidad y estabilidad.`,
+            intermediate: `4–5 sesiones/sem ligeras y variadas.
+Natación, bici y carrera en modo juego.
+Fuerza: énfasis en movilidad, core y corrección de asimetrías.`,
+            advanced: `Semana(s) con menos estructura, actividades cruzadas
+(montaña, MTB, etc.).
+Fuerza correctiva, trabajo de estabilidad y prevención.`
+          },
+          olympic: {
+            beginner: `3–4 sesiones/sem, baja exigencia.
+Combinar disciplinas con foco en disfrute.
+Fuerza ligera, sin cargas grandes.`,
+            intermediate: `4–5 sesiones/sem suaves.
+Natación técnica, bici y carrera fáciles.
+Fuerza + movilidad para resetear el cuerpo.`,
+            advanced: `Bloque corto de descarga global.
+Incluye otras actividades (senderismo, etc.).
+Revisar molestias crónicas y trabajar estabilidad.`
+          },
+          half: {
+            beginner: `1–2 semanas de transición post carrera.
+Actividades suaves, mucho Z1 y descanso.
+Fuerza con peso corporal y movilidad.`,
+            intermediate: `2 semanas de volumen muy reducido.
+Mucha variación de estímulos, poco impacto.
+Revisar planificación del siguiente macro.`,
+            advanced: `Transición programada, chequeo médico/deportivo si procede.
+Trabajo específico de puntos débiles a muy baja carga.`
+          },
+          full: {
+            beginner: `2 semanas (o más) con énfasis en descanso activo.
+Caminar, bici muy suave, algo de piscina recreativa.`,
+            intermediate: `Periodo de transición estructurado, 2–3 semanas.
+Se mantiene algo de movimiento diario, sin sesiones duras.`,
+            advanced: `Transición larga planificada:
+foco en salud global, aspectos psicológicos y planificación
+de nuevos objetivos.`
+          }
+        }
+      }
+    };
+
+    // Tipos de entrenamiento (guía clínica para explicar al deportista)
+    const TRAINING_TYPES = {
+      recovery: {
+        name: "Recuperación (muy suave, Z1)",
+        desc: "Sesiones cortas y muy cómodas, cuyo objetivo principal es favorecer la circulación, mover articulaciones y bajar el estrés sin añadir fatiga.",
+        example: "Ejemplo: 20–30' de trote suave o rodillo fácil en Z1, pudiendo conversar fluidamente."
+      },
+      endurance: {
+        name: "Resistencia aeróbica (Endurance Z1–Z2)",
+        desc: "Trabajo continuo y cómodo donde se construye la base aeróbica. Es el tipo de sesión que más se repite en el método 80/20.",
+        example: "Ejemplo: 60–90' de ciclismo o 40–60' de trote en Z1–Z2, respiración controlada."
+      },
+      long: {
+        name: "Tirada larga",
+        desc: "Sesión de mayor duración de la semana. Desarrolla la capacidad de sostener el esfuerzo de carrera el día de la competencia.",
+        example: "Ejemplo: 2–3 h de bici o 75–90' de carrera en Z1–Z2, practicando nutrición e hidratación."
+      },
+      tempo: {
+        name: "Ritmo tempo / umbral suave (Z3 baja)",
+        desc: "Bloques continuos a un ritmo exigente pero sostenible, algo más rápido que el ritmo de carrera en larga distancia.",
+        example: "Ejemplo: 3 x 10' a ritmo controlado (Z3) con 3–5' suaves entre bloques."
+      },
+      threshold: {
+        name: "Umbral (LTHR/FTP, Z3 alta–Z4)",
+        desc: "Trabajo cerca del punto en que se acumula lactato. Mejora la velocidad/ritmo que se puede sostener sin romperse.",
+        example: "Ejemplo: 2 x 20' a potencia cercana a FTP en bici, o 4 x 8' a ritmo fuerte pero controlado en carrera."
+      },
+      vo2: {
+        name: "Intervalos de VO₂ máx (Z4–Z5)",
+        desc: "Repeticiones cortas e intensas, con pausas relativamente completas, para mejorar la capacidad máxima de consumo de oxígeno.",
+        example: "Ejemplo: 6–8 x 2' fuertes (Z4–Z5) con 2–3' suaves entre repeticiones."
+      },
+      speed: {
+        name: "Velocidad / sprints cortos",
+        desc: "Repeticiones breves a velocidad alta con buena técnica, para mejorar economía de movimiento y sensación de ritmo.",
+        example: "Ejemplo: 6–10 x 15–20" rápidos al final de un trote suave."
+      },
+      brick: {
+        name: "Brick (bici + carrera)",
+        desc: "Sesión donde se encadenan bici y carrera, simulando la transición de competición y el correr con piernas fatigadas.",
+        example: "Ejemplo: 90' de bici a ritmo de carrera + 20' de trote en Z2 inmediatamente después."
+      },
+      technique: {
+        name: "Técnica y habilidad",
+        desc: "Sesiones o bloques dedicados a mejorar eficiencia de brazada, pedaleo y zancada: posiciones, apoyos, cadencia.",
+        example: "Ejemplo: en natación, 8 x 50 m de drills de agarre; en carrera, ejercicios de técnica (skipping, taloneo, etc.)."
+      },
+      strength: {
+        name: "Fuerza y estabilidad",
+        desc: "Trabajo de fuerza general y específica para sostener mejor las cargas de natación, ciclismo y carrera, y reducir riesgo de lesión.",
+        example: "Ejemplo: sesión A/B 2x/semana con sentadillas, peso muerto rumano, zancadas, trabajo de core y escapular."
+      }
+    };
+
+    let lastSummary = "";
+
+    function buildEvalText(exp, race, injuryRisk) {
+      const raceLabelMap = {
+        sprint: "Sprint",
+        olympic: "Olímpico",
+        half: "70.3 / Half Ironman",
+        full: "Ironman completo"
+      };
+
+      let text = "";
+      text += `▶ Distancia objetivo: ${raceLabelMap[race]}
+`;
+      text += `▶ Nivel: ${exp === "beginner" ? "Principiante" : exp === "intermediate" ? "Intermedio" : "Avanzado"}
+
+`;
+
+      text += "Tests sugeridos:
+";
+      text += "- LTHR carrera (20–30' test de umbral en terreno estable) o test de ritmo umbral.
+";
+      text += "- FTP ciclismo: test de 20' (o incremental) en rodillo o ruta controlada.
+";
+      text += "- CSS natación: 400 m + 200 m a tope para ritmo crítico.
+";
+      text += "- Opcional: HRV/Wellness diarios para seguir adaptación.
+
+";
+
+      if (exp === "beginner") {
+        text += "Frecuencia orientativa para principiantes:
+";
+        text += "- Evaluación inicial antes de comenzar el plan o en la semana 1.
+";
+        text += "- Re-test LTHR/FTP/CSS cada ~8 semanas (2 veces en macro de 16–24 semanas).
+";
+        text += "- Evitar tests máximos en las últimas 2 semanas (Sprint/Olímpico) o 3 semanas (70.3/Ironman).
+";
+      } else if (exp === "intermediate") {
+        text += "Frecuencia orientativa para intermedios:
+";
+        text += "- Evaluación inicial completa al inicio del ciclo.
+";
+        text += "- Re-test cada 6–8 semanas (p.ej. al pasar de fase general a específica y antes del taper).
+";
+        text += "- Último re-test fuerte ~10–14 días antes del taper (Sprint/Olímpico) o 3–4 semanas antes en largas distancias.
+";
+      } else {
+        text += "Frecuencia orientativa para avanzados:
+";
+        text += "- Evaluación inicial (campo o laboratorio) al inicio del macro.
+";
+        text += "- Micro-tests submáximos cada 4 semanas (bloques de 8–12' a potencia/ritmo controlado y comparación HR/RPE).
+";
+        text += "- Re-test formal de LTHR/FTP/CSS cada 6–8 semanas.
+";
+        text += "- Evitar test máximos en las últimas 3 semanas (Sprint/Olímpico) o 4–5 semanas (70.3/Ironman).
+";
+      }
+
+      if (race === "half" || race === "full") {
+        text += "
+Ajuste por distancia larga:
+";
+        text += "- Priorizar repetibilidad de tiradas largas y bricks sobre frecuencia de tests máximos.
+";
+        text += "- Usar los propios bricks/tiradas largas como "tests funcionales" (comparar HR, pace y RPE entre semanas).
+";
+      }
+
+      if (injuryRisk === "high") {
+        text += "
+⚠️ Riesgo alto de lesión:
+";
+        text += "- Preferir tests submáximos (ej. 2 x 8–10' a esfuerzo de umbral percibido) y usar HR/RPE para ajustar zonas.
+";
+        text += "- Evitar tests all-out de 20–30' hasta que la sintomatología esté controlada.
+";
+      } else if (injuryRisk === "medium") {
+        text += "
+ℹ️ Antecedentes de lesión:
+";
+        text += "- Calentamiento extenso antes de los tests.
+";
+        text += "- No testear en semanas con pico de carga; mejor semana ligeramente descargada.
+";
+      }
+
+      return text;
+    }
+
+    function buildPhaseText(race, exp, phase) {
+      const phaseData = PHASE_WORKOUTS[phase];
+      if (!phaseData) {
+        return "No hay plantilla para esta fase aún.";
+      }
+      const byRace = phaseData.templates[race];
+      if (!byRace) {
+        return phaseData.description;
+      }
+      let template;
+      if (exp === "beginner") template = byRace.beginner;
+      else if (exp === "intermediate") template = byRace.intermediate;
+      else template = byRace.advanced;
+
+      return `Fase: ${phaseData.label}
+
+Descripción general:
+${phaseData.description}
+
+Ejemplos de sesiones clave:
+${template}`;
+    }
+
+    function buildTypesText(race, phase) {
+      // Selecciona tipos de entrenamiento predominantes según distancia y fase
+      let selected = [];
+
+      // Tipos base por fase
+      if (phase === "general") {
+        selected = ["recovery", "endurance", "technique", "strength"];
+        if (race === "half" || race === "full") {
+          selected.push("long");
+        }
+      } else if (phase === "specific") {
+        selected = ["endurance", "tempo", "threshold", "brick", "strength"];
+        if (race === "sprint" || race === "olympic") {
+          selected.push("speed");
+          selected.push("vo2");
+        } else {
+          selected.push("long");
+        }
+      } else if (phase === "taper") {
+        selected = ["recovery", "endurance", "speed", "technique"];
+        if (race === "half" || race === "full") {
+          selected.push("long");
+        }
+      } else if (phase === "transition") {
+        selected = ["recovery", "endurance", "technique", "strength"];
+      }
+
+      // Eliminar duplicados por si acaso
+      selected = [...new Set(selected)];
+
+      let text = "Para este plan se utilizarán principalmente los siguientes tipos de entrenamiento:
+
+";
+      let idx = 1;
+      selected.forEach((key) => {
+        const t = TRAINING_TYPES[key];
+        if (!t) return;
+        text += `${idx}. ${t.name}
+`;
+        text += `   - ¿Para qué sirve?: ${t.desc}
+`;
+        text += `   - Ejemplo clínico: ${t.example}
+
+`;
+        idx++;
+      });
+
+      return { selectedKeys: selected, text };
+    }
+
+    function generatePlan() {
+      const race = document.getElementById("raceType").value;
+      const exp = document.getElementById("experience").value;
+      const hours = document.getElementById("weeklyHours").value;
+      const goal = document.getElementById("goal").value;
+      const weak = document.getElementById("weakDiscipline").value;
+      const injuryRisk = document.getElementById("injuryRisk").value;
+      const phase = document.getElementById("phase").value;
+
+      const planGroup = PLANS[race] && PLANS[race][exp];
+      let plan = planGroup ? planGroup[hours] : null;
+      if (!plan && planGroup) {
+        plan = planGroup["medium"] || Object.values(planGroup)[0];
+      }
+
+      const raceLabelMap = {
+        sprint: "Sprint",
+        olympic: "Olímpico",
+        half: "70.3 / Half Ironman",
+        full: "Ironman completo"
+      };
+      const goalTextMap = {
+        finish: "Terminar sano y con buena experiencia.",
+        improve: "Mejorar marca personal de forma progresiva.",
+        performance: "Rendimiento alto / competir por puestos."
+      };
+      const phaseLabelMap = {
+        general: "Preparación general",
+        specific: "Preparación específica",
+        taper: "Precompetitiva / Taper",
+        transition: "Transición / off-season"
+      };
+
+      let planText = "";
+      if (plan) {
+        planText += `▶ Plan sugerido: ${plan.label}
+
+`;
+        planText += `Duración orientativa: ${plan.weeks} semanas.
+`;
+        planText += `Frecuencia: ~${plan.sessionsPerWeek} sesiones de resistencia/semana.
+`;
+        planText += `Distribución aproximada:
+`;
+        planText += `- Natación: ${plan.swim} sesiones/sem
+`;
+        planText += `- Ciclismo: ${plan.bike} sesiones/sem
+`;
+        planText += `- Carrera: ${plan.run} sesiones/sem
+`;
+        planText += `- Fuerza: ${plan.strengthSessions} sesiones/sem (A/B)
+
+`;
+        planText += `Objetivo declarado: ${goalTextMap[goal]}
+
+`;
+        planText += `Lógica 80/20:
+`;
+        planText += `- ~80% del tiempo total en Z1–Z2 (base aeróbica, técnica, tiradas largas).
+`;
+        planText += `- ~20% en Z3–Z5 (intervalos, tempo, trabajo específico de carrera).
+
+`;
+        planText += `Comentario práctico:
+${plan.comment}
+`;
+      } else {
+        planText =
+          "No se encontró una combinación exacta, revisa los parámetros o ajusta la lógica de la matriz.";
+      }
+
+      if (injuryRisk === "high") {
+        planText +=
+          "
+⚠️ Riesgo alto de lesión: reducir un 10–20% el volumen previsto, limitar a 1 sesión de alta intensidad/sem y priorizar fuerza/control de movimiento.";
+      } else if (injuryRisk === "medium") {
+        planText +=
+          "
+ℹ️ Antecedentes leves: evita aumentar volumen >10%/sem y respeta al menos 1 día muy liviano tras sesiones largas.";
+      }
+
+      document.getElementById("planOutput").textContent = planText;
+
+      // Fuerza
+      const st = STRENGTH_TEMPLATES[weak] || STRENGTH_TEMPLATES["balanced"];
+      document.getElementById("strengthOutput").textContent = st.text;
+
+      // Evaluaciones
+      const evalText = buildEvalText(exp, race, injuryRisk);
+      document.getElementById("evalOutput").textContent = evalText;
+
+      // Fase
+      const phaseText = buildPhaseText(race, exp, phase);
+      document.getElementById("phaseOutput").textContent = phaseText;
+
+      // Tipos de entrenamiento
+      const typesResult = buildTypesText(race, phase);
+      const typesText = typesResult.text;
+      document.getElementById("typesOutput").textContent = typesText;
+
+      // Pills plan
+      const planPills = document.getElementById("planPills");
+      planPills.innerHTML = "";
+      const pillDataPlan = [
+        raceLabelMap[race],
+        exp === "beginner"
+          ? "Nivel: principiante"
+          : exp === "intermediate"
+          ? "Nivel: intermedio"
+          : "Nivel: avanzado",
+        hours === "low"
+          ? "Tiempo: ≤6 h/sem"
+          : hours === "medium"
+          ? "Tiempo: 6–9 h/sem"
+          : "Tiempo: >9 h/sem",
+        phaseLabelMap[phase]
+      ];
+      pillDataPlan.forEach((t) => {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = t;
+        planPills.appendChild(span);
+      });
+
+      // Pills fuerza
+      const strengthPills = document.getElementById("strengthPills");
+      strengthPills.innerHTML = "";
+      const pillStrength = [];
+      if (weak === "balanced") pillStrength.push("Fuerza general");
+      if (weak === "swim") pillStrength.push("Enfoque natación");
+      if (weak === "bike") pillStrength.push("Enfoque ciclismo");
+      if (weak === "run") pillStrength.push("Enfoque carrera");
+      pillStrength.push("2x/sem A/B");
+      pillStrength.forEach((t) => {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = t;
+        strengthPills.appendChild(span);
+      });
+
+      // Pills fase
+      const phasePills = document.getElementById("phasePills");
+      phasePills.innerHTML = "";
+      const p1 = document.createElement("span");
+      p1.className = "pill";
+      p1.textContent = phaseLabelMap[phase];
+      phasePills.appendChild(p1);
+
+      // Pills evaluaciones
+      const evalPills = document.getElementById("evalPills");
+      evalPills.innerHTML = "";
+      ["LTHR run", "FTP bike", "CSS swim"].forEach((t) => {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = t;
+        evalPills.appendChild(span);
+      });
+
+      // Pills tipos de entrenamiento
+      const typesPills = document.getElementById("typesPills");
+      typesPills.innerHTML = "";
+      typesResult.selectedKeys.forEach((key) => {
+        const t = TRAINING_TYPES[key];
+        if (!t) return;
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = t.name.split("(")[0].trim(); // nombre corto
+        typesPills.appendChild(span);
+      });
+
+      // Resumen descargable
+      lastSummary =
+        "=== Datos del deportista ===
+" +
+        `Distancia: ${raceLabelMap[race]}
+` +
+        `Experiencia: ${exp}
+` +
+        `Horas/semana: ${hours}
+` +
+        `Fase: ${phaseLabelMap[phase]}
+` +
+        `Objetivo: ${goalTextMap[goal]}
+` +
+        `Disciplina más débil: ${weak}
+` +
+        `Riesgo de lesión: ${injuryRisk}
+
+` +
+        "=== Plan de triatlón sugerido ===
+" +
+        planText +
+        "
+
+=== Fuerza sugerida (plantilla genérica) ===
+" +
+        st.text +
+        "
+
+=== Sesiones clave para la fase seleccionada ===
+" +
+        phaseText +
+        "
+
+=== Re-evaluaciones sugeridas ===
+" +
+        evalText +
+        "
+
+=== Guía de tipos de entrenamiento para este plan ===
+" +
+        typesText +
+        "
+";
+    }
+
+    function downloadSummary() {
+      if (!lastSummary) {
+        alert("Primero genera un plan y luego descarga el resumen.");
+        return;
+      }
+      const blob = new Blob([lastSummary], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "resumen_plan_triatlon_clinica.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
